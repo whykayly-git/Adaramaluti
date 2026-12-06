@@ -12,7 +12,7 @@ and abroad.
 - **Zustand** — cart, wishlist and currency state (persisted to `localStorage`)
 - **React Hook Form + Zod** — checkout, bespoke and contact forms
 - **Lucide React** — icons
-- **Paystack, Stripe** — payments
+- **Bank transfer, Stripe** — payments
 
 ## Getting Started
 
@@ -28,7 +28,7 @@ Open [http://localhost:4100](http://localhost:4100).
 
 ```
 app/                  Routes (App Router) — pages + API routes
-  api/payments/        Paystack and Stripe routes
+  api/payments/        Stripe routes
 components/
   ui/                  Generic building blocks (Button, Logo, Container, ...)
   layout/              Navbar, Footer, CartDrawer, WhatsAppButton, ...
@@ -68,40 +68,41 @@ overridden at any time with the currency switcher in the navbar.
 
 ## Payments
 
-| Currency | Provider |
+| Currency | Method |
 |---|---|
-| NGN | Paystack (cards, bank transfer, USSD) |
+| NGN | Direct bank transfer into the business account shown at checkout |
 | USD / GBP / EUR | Stripe (cards, Apple Pay, Google Pay) |
 
-The customer doesn't choose a provider at checkout — it's selected automatically from their
+The customer doesn't choose a method at checkout — it's selected automatically from their
 currency.
 
-Each provider has its own API route under `app/api/payments/`:
+**Bank transfer has no payment gateway**, so there's nothing to verify automatically: `POST
+/api/orders` records the order as `pending`, the confirmation page shows the business's bank
+details (from `/admin/settings`) plus the order reference to use as the transfer narration, and an
+admin manually confirms it from **`/admin/orders/[reference]`** (*Mark as Paid* / *Mark as
+Failed*, via `PATCH /api/admin/orders/[reference]`) once the transfer lands.
 
-- **`/api/payments/paystack`** — `POST` initializes a transaction and returns an
-  `authorization_url` to redirect to; `GET ?reference=` verifies it server-side via Paystack's
-  verify endpoint, and marks the order paid in the database on success.
+Stripe has its own API route under `app/api/payments/stripe/`:
+
 - **`/api/payments/stripe`** — `POST` creates a Stripe Checkout Session; `GET ?session_id=`
   retrieves it for the confirmation page and marks the order paid on success.
   `/api/payments/stripe/webhook` verifies the `checkout.session.completed` event via Stripe's
   signature check and does the same — this is the actual source of truth in a real deployment,
   since it doesn't depend on the customer's browser making it back to the confirmation page.
 
-All secret keys are read from environment variables server-side only (see `.env.example`) — they
-are never exposed to the browser.
+Stripe's secret keys are read from environment variables server-side only (see `.env.example`) —
+never exposed to the browser. The bank account details are not a secret in the same way (they're
+shown to every NGN customer at checkout) — edit them at `/admin/settings`.
 
 **Orders are persisted server-side**, not just in the customer's `sessionStorage`: `POST
-/api/orders` (public, called by `CheckoutClient` right before redirecting to the payment provider)
-writes a `pending` order row, and the verify/webhook routes above flip it to `paid`. This means an
-order survives even if the customer closes the tab before returning, and — unlike trusting the
-client's redirect back to `/order-confirmation` alone — the "paid" status is set by the server
-after checking with the payment provider directly. View them at **`/admin/orders`**.
+/api/orders` (public, called by `CheckoutClient` right before redirecting to the payment provider,
+or before showing bank transfer details) writes a `pending` order row, and Stripe's verify/webhook
+routes (or an admin, for bank transfer) flip it to `paid`. This means an order survives even if the
+customer closes the tab before returning. View them at **`/admin/orders`**.
 
-### Getting sandbox/test keys
+### Getting a Stripe sandbox/test key
 
-- **Paystack**: create an account at [paystack.com](https://paystack.com), then find your test
-  secret key under *Settings → API Keys & Webhooks*.
-- **Stripe**: create an account at [stripe.com](https://stripe.com), then find your test secret
+- Create an account at [stripe.com](https://stripe.com), then find your test secret
   key under *Developers → API keys*. Create a webhook endpoint pointing at
   `https://<your-domain>/api/payments/stripe/webhook` for the `checkout.session.completed` event
   to get a webhook signing secret.
@@ -120,17 +121,20 @@ Everything below lives in a local SQLite database (via Node's built-in `node:sql
 - **`/admin`** — Submissions: bespoke requests, contact messages and newsletter subscribers,
   newest first.
 - **`/admin/orders`** — every order, from `pending` (checkout started) through `paid`; click
-  through for the full order (items, customer, shipping address, payment provider).
+  through for the full order (items, customer, shipping address, payment provider) — pending
+  orders show *Mark as Paid* / *Mark as Failed* buttons, since bank transfers have no gateway to
+  confirm them automatically.
 - **`/admin/products`** — full product management: add, edit, delete, prices, sizes, colors,
   images, stock and featured status. Changes are live on `/shop` immediately.
 - **`/admin/collections`** — add, edit, delete collections shown on `/collections` and the home page.
 - **`/admin/lookbook`** — add or remove images from the `/lookbook` gallery.
 - **`/admin/testimonials`** — add, edit, delete the "Client Love" testimonials shown on the home page.
 - **`/admin/settings`** — brand details (name, tagline, logo, email, phone, WhatsApp, address,
-  social links — shown in the navbar, footer, home hero, receipts, metadata, etc.), checkout
-  shipping rates (label/description/rate/ETA for the three zones — the zone ids themselves are
-  fixed, since they're a literal type used by the checkout form and order records), and the
-  Shipping & Returns, Privacy Policy, Terms of Service and Contact page content.
+  social links — shown in the navbar, footer, home hero, receipts, metadata, etc.), the bank
+  transfer account details shown to NGN customers at checkout, checkout shipping rates
+  (label/description/rate/ETA for the three zones — the zone ids themselves are fixed, since
+  they're a literal type used by the checkout form and order records), and the Shipping & Returns,
+  Privacy Policy, Terms of Service and Contact page content.
 - **`/admin/admins`** — manage who has dashboard access (see below).
 
 The **Submissions** and **Orders** nav links show a red unread-count badge for bespoke

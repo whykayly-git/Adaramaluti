@@ -28,6 +28,11 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
     setSaved(false);
   }
 
+  function setBankTransfer(key: keyof SiteSettings["bankTransfer"], value: string) {
+    setValues((v) => ({ ...v, bankTransfer: { ...v.bankTransfer, [key]: value } }));
+    setSaved(false);
+  }
+
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -121,6 +126,41 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
           </Field>
           <Field label="Country">
             <input value={values.address.country} onChange={(e) => setAddress("country", e.target.value)} className="input" />
+          </Field>
+        </div>
+      </div>
+
+      <div>
+        <h3 className="mb-3 text-sm font-semibold text-primary">Bank Transfer Details</h3>
+        <p className="mb-3 text-xs text-gray-500">
+          Shown to customers paying in NGN at checkout — they transfer directly into this account
+          and the order stays pending until you mark it paid under{" "}
+          <span className="font-medium">Orders</span>.
+        </p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field label="Bank Name">
+            <input
+              required
+              value={values.bankTransfer.bankName}
+              onChange={(e) => setBankTransfer("bankName", e.target.value)}
+              className="input"
+            />
+          </Field>
+          <Field label="Account Number">
+            <input
+              required
+              value={values.bankTransfer.accountNumber}
+              onChange={(e) => setBankTransfer("accountNumber", e.target.value)}
+              className="input"
+            />
+          </Field>
+          <Field label="Account Name">
+            <input
+              required
+              value={values.bankTransfer.accountName}
+              onChange={(e) => setBankTransfer("accountName", e.target.value)}
+              className="input"
+            />
           </Field>
         </div>
       </div>

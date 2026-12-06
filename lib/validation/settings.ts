@@ -23,6 +23,11 @@ export const siteSettingsSchema = z.object({
     tiktok: z.string().url().or(z.literal("")),
     pinterest: z.string().url().or(z.literal("")),
   }),
+  bankTransfer: z.object({
+    bankName: z.string().min(1, "Bank name is required"),
+    accountNumber: z.string().min(1, "Account number is required"),
+    accountName: z.string().min(1, "Account name is required"),
+  }),
 });
 
 export type SiteSettingsFormValues = z.infer<typeof siteSettingsSchema>;

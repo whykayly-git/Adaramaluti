@@ -30,7 +30,7 @@ Contact our customer service team with your order reference and reason for retur
 International customers are responsible for any customs duties, taxes or import fees levied by their destination country. These are not included in our shipping rates.`,
 
   privacy_policy: `## Information We Collect
-When you place an order, create a wishlist, or contact us, we collect information such as your name, email address, phone number, shipping address and order details. Payment information is processed directly by our payment providers (Paystack and Stripe) and is never stored on our servers.
+When you place an order, create a wishlist, or contact us, we collect information such as your name, email address, phone number, shipping address and order details. Card payments are processed directly by our payment provider (Stripe) and never stored on our servers. Bank transfer payments are made directly into our business bank account.
 
 ## How We Use Your Information
 - To process and fulfil your orders

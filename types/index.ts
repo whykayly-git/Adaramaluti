@@ -47,7 +47,7 @@ export interface ShippingOption {
   etaDays: string;
 }
 
-export type PaymentProvider = "paystack" | "stripe";
+export type PaymentProvider = "stripe" | "bank_transfer";
 
 export interface OrderDetails {
   reference: string;

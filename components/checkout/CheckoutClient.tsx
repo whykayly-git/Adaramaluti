@@ -16,15 +16,22 @@ import { convertFromNGN, formatPrice } from "@/lib/currency";
 import { generateOrderReference, savePendingOrder } from "@/lib/order";
 import { cn } from "@/lib/utils";
 import type { PaymentProvider, ShippingOption } from "@/types";
+import type { SiteSettings } from "@/lib/site-settings";
 
-export function CheckoutClient({ shippingOptions }: { shippingOptions: ShippingOption[] }) {
+export function CheckoutClient({
+  shippingOptions,
+  bankTransfer,
+}: {
+  shippingOptions: ShippingOption[];
+  bankTransfer: SiteSettings["bankTransfer"];
+}) {
   const items = useCartStore((s) => s.items);
   const subtotalNGN = useCartStore((s) => s.subtotalNGN());
   const currency = useCurrencyStore((s) => s.currency);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const paymentProvider: PaymentProvider = currency === "NGN" ? "paystack" : "stripe";
+  const paymentProvider: PaymentProvider = currency === "NGN" ? "bank_transfer" : "stripe";
 
   const {
     register,
@@ -116,21 +123,12 @@ export function CheckoutClient({ shippingOptions }: { shippingOptions: ShippingO
         }),
       });
 
-      if (values.paymentProvider === "paystack") {
-        const res = await fetch("/api/payments/paystack", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: values.email,
-            amountNGN: totalNGN,
-            reference,
-            callbackUrl: `${origin}/order-confirmation?provider=paystack&reference=${reference}`,
-            metadata: { reference, customer: values.fullName },
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error);
-        window.location.href = data.authorizationUrl;
+      if (values.paymentProvider === "bank_transfer") {
+        // No payment gateway involved — the order is recorded as pending and
+        // the customer transfers directly into the business account shown on
+        // the confirmation page; an admin marks it paid from /admin/orders
+        // once the transfer arrives.
+        window.location.href = `${origin}/order-confirmation?provider=bank_transfer&reference=${reference}`;
         return;
       }
 
@@ -233,29 +231,35 @@ export function CheckoutClient({ shippingOptions }: { shippingOptions: ShippingO
               <h2 className="font-bold text-lg text-primary">Payment Method</h2>
               <p className="mt-1 text-xs text-gray-500">
                 {currency === "NGN"
-                  ? "Pay by card, bank transfer or USSD via Paystack."
+                  ? "Pay by direct bank transfer. Your account details and order reference will be shown on the next page."
                   : "Pay by international card, Apple Pay or Google Pay via Stripe."}
               </p>
               <input type="hidden" {...register("paymentProvider")} value={paymentProvider} />
-              <div className="mt-4 flex items-center justify-between rounded-xl border border-primary bg-light p-4">
-                <span className="font-medium capitalize text-primary">{paymentProvider}</span>
-                <div className="flex flex-wrap justify-end gap-1.5">
-                  {paymentProvider === "paystack" && (
-                    <>
-                      <PaymentBadge name="Paystack" />
-                      <PaymentBadge name="Visa" />
-                      <PaymentBadge name="Verve" />
-                    </>
-                  )}
-                  {paymentProvider === "stripe" && (
-                    <>
-                      <PaymentBadge name="Stripe" />
-                      <PaymentBadge name="Apple Pay" />
-                      <PaymentBadge name="Google Pay" />
-                    </>
-                  )}
+              {paymentProvider === "bank_transfer" ? (
+                <div className="mt-4 rounded-xl border border-primary bg-light p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="font-medium text-primary">Bank Transfer</span>
+                    <PaymentBadge name="Bank Transfer" />
+                  </div>
+                  <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+                    <dt className="text-gray-500">Bank</dt>
+                    <dd className="font-medium text-primary">{bankTransfer.bankName || "—"}</dd>
+                    <dt className="text-gray-500">Account Number</dt>
+                    <dd className="font-medium text-primary">{bankTransfer.accountNumber || "—"}</dd>
+                    <dt className="text-gray-500">Account Name</dt>
+                    <dd className="font-medium text-primary">{bankTransfer.accountName || "—"}</dd>
+                  </dl>
                 </div>
-              </div>
+              ) : (
+                <div className="mt-4 flex items-center justify-between rounded-xl border border-primary bg-light p-4">
+                  <span className="font-medium text-primary">Stripe</span>
+                  <div className="flex flex-wrap justify-end gap-1.5">
+                    <PaymentBadge name="Stripe" />
+                    <PaymentBadge name="Apple Pay" />
+                    <PaymentBadge name="Google Pay" />
+                  </div>
+                </div>
+              )}
             </div>
 
             {error && (
@@ -301,10 +305,16 @@ export function CheckoutClient({ shippingOptions }: { shippingOptions: ShippingO
             </div>
 
             <Button type="submit" className="mt-6 w-full" size="lg" disabled={submitting}>
-              {submitting ? "Redirecting..." : `Pay ${displayedTotal}`}
+              {submitting
+                ? "Placing Order..."
+                : paymentProvider === "bank_transfer"
+                  ? "Place Order"
+                  : `Pay ${displayedTotal}`}
             </Button>
             <p className="mt-3 text-center text-xs text-gray-500">
-              Payments are processed securely. We never store your card details.
+              {paymentProvider === "bank_transfer"
+                ? "Your order is placed once submitted; transfer the total to confirm it."
+                : "Payments are processed securely. We never store your card details."}
             </p>
           </div>
         </form>

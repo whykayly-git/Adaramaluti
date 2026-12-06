@@ -10,7 +10,7 @@ import { Container } from "@/components/ui/Container";
 import { footerLinks } from "@/lib/site-config";
 import type { SiteSettings } from "@/lib/site-settings";
 
-const paymentLogos = ["Visa", "Mastercard", "Verve", "Paystack", "Stripe"];
+const paymentLogos = ["Visa", "Mastercard", "Stripe", "Bank Transfer"];
 
 export function Footer({ settings }: { settings: SiteSettings }) {
   const pathname = usePathname();

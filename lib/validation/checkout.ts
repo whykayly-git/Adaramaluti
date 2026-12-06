@@ -9,7 +9,7 @@ export const checkoutSchema = z.object({
   state: z.string().min(2, "Enter your state/region"),
   country: z.string().min(2, "Enter your country"),
   shippingZone: z.enum(["lagos", "other-states", "international"]),
-  paymentProvider: z.enum(["paystack", "stripe"]),
+  paymentProvider: z.enum(["stripe", "bank_transfer"]),
 });
 
 export type CheckoutFormValues = z.infer<typeof checkoutSchema>;

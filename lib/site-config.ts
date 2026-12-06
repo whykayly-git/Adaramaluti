@@ -22,6 +22,13 @@ export const siteConfig = {
     tiktok: "https://tiktok.com/@adaramaluti",
     pinterest: "https://pinterest.com/adaramaluti",
   },
+  // Set the real account details at /admin/settings — this is just a
+  // placeholder shown until an admin fills it in.
+  bankTransfer: {
+    bankName: "",
+    accountNumber: "",
+    accountName: "Adaramaluti House of Fashion",
+  },
 } as const;
 
 export const navLinks = [

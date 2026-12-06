@@ -3,6 +3,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { OrderStatusBadge } from "@/components/admin/orders/OrderStatusBadge";
+import { OrderActions } from "@/components/admin/orders/OrderActions";
 import { getOrderByReference } from "@/lib/db";
 import type { CartItem } from "@/types";
 
@@ -117,6 +118,8 @@ export default async function AdminOrderDetailPage({ params }: OrderDetailPagePr
               )}
             </dl>
           </div>
+
+          {order.status === "pending" && <OrderActions reference={order.reference} />}
         </div>
       </div>
     </AdminShell>

@@ -1,13 +1,13 @@
 import { cn } from "@/lib/utils";
 
 const styles: Record<string, string> = {
-  Paystack: "bg-[#00C3F7] text-white",
   Stripe: "bg-[#635BFF] text-white",
   Visa: "bg-[#1A1F71] text-white",
   Mastercard: "bg-gray-800 text-white",
   Verve: "bg-emerald-700 text-white",
   "Apple Pay": "bg-black text-white",
   "Google Pay": "bg-white text-gray-700 border border-gray-200",
+  "Bank Transfer": "bg-primary text-white",
 };
 
 export function PaymentBadge({ name, className }: { name: string; className?: string }) {
