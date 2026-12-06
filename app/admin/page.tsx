@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { SubmissionCard } from "@/components/admin/SubmissionCard";
+import { MarkSeen } from "@/components/admin/MarkSeen";
 import { getAllSubmissions, listNewsletterSubscribers } from "@/lib/db";
 
 export const metadata: Metadata = {
@@ -18,6 +19,7 @@ export default function AdminDashboardPage() {
 
   return (
     <AdminShell activePath="/admin">
+      <MarkSeen type="submissions" />
       <h1 className="font-bold text-3xl text-primary">Submissions</h1>
       <p className="mt-1 text-sm text-gray-500">
         Bespoke requests and contact messages sent through the website.

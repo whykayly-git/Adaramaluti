@@ -24,8 +24,7 @@ export function CheckoutClient({ shippingOptions }: { shippingOptions: ShippingO
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const availableProviders: PaymentProvider[] =
-    currency === "NGN" ? ["paystack", "flutterwave"] : ["stripe", "flutterwave"];
+  const paymentProvider: PaymentProvider = currency === "NGN" ? "paystack" : "stripe";
 
   const {
     register,
@@ -38,17 +37,16 @@ export function CheckoutClient({ shippingOptions }: { shippingOptions: ShippingO
     defaultValues: {
       country: currency === "NGN" ? "Nigeria" : "",
       shippingZone: "lagos",
-      paymentProvider: availableProviders[0],
+      paymentProvider,
     },
   });
 
   useEffect(() => {
-    setValue("paymentProvider", availableProviders[0]);
+    setValue("paymentProvider", paymentProvider);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currency]);
 
   const shippingZone = watch("shippingZone");
-  const paymentProvider = watch("paymentProvider");
 
   const shipping = shippingOptions.find((o) => o.id === shippingZone) ?? shippingOptions[0];
   const totalNGN = subtotalNGN + shipping.rateNGN;
@@ -157,28 +155,6 @@ export function CheckoutClient({ shippingOptions }: { shippingOptions: ShippingO
         window.location.href = data.url;
         return;
       }
-
-      if (values.paymentProvider === "flutterwave") {
-        const amount =
-          currency === "NGN" ? totalNGN : Number(convertFromNGN(totalNGN, currency).toFixed(2));
-        const res = await fetch("/api/payments/flutterwave", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email: values.email,
-            name: values.fullName,
-            amount,
-            currency,
-            txRef: reference,
-            redirectUrl: `${origin}/order-confirmation?provider=flutterwave&reference=${reference}`,
-            metadata: { reference },
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error);
-        window.location.href = data.link;
-        return;
-      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
       setSubmitting(false);
@@ -257,51 +233,28 @@ export function CheckoutClient({ shippingOptions }: { shippingOptions: ShippingO
               <h2 className="font-bold text-lg text-primary">Payment Method</h2>
               <p className="mt-1 text-xs text-gray-500">
                 {currency === "NGN"
-                  ? "Pay by card, bank transfer or USSD via Paystack, or use Flutterwave."
-                  : "Pay by international card, Apple Pay or Google Pay via Stripe, or use Flutterwave."}
+                  ? "Pay by card, bank transfer or USSD via Paystack."
+                  : "Pay by international card, Apple Pay or Google Pay via Stripe."}
               </p>
-              <div className="mt-4 space-y-3">
-                {availableProviders.map((provider) => (
-                  <label
-                    key={provider}
-                    className={cn(
-                      "flex cursor-pointer items-center justify-between rounded-xl border p-4",
-                      paymentProvider === provider ? "border-primary bg-light" : "border-gray-200"
-                    )}
-                  >
-                    <div className="flex items-center gap-3">
-                      <input
-                        type="radio"
-                        value={provider}
-                        {...register("paymentProvider")}
-                        className="h-4 w-4 accent-primary"
-                      />
-                      <span className="font-medium capitalize text-primary">{provider}</span>
-                    </div>
-                    <div className="flex flex-wrap justify-end gap-1.5">
-                      {provider === "paystack" && (
-                        <>
-                          <PaymentBadge name="Paystack" />
-                          <PaymentBadge name="Visa" />
-                          <PaymentBadge name="Verve" />
-                        </>
-                      )}
-                      {provider === "stripe" && (
-                        <>
-                          <PaymentBadge name="Stripe" />
-                          <PaymentBadge name="Apple Pay" />
-                          <PaymentBadge name="Google Pay" />
-                        </>
-                      )}
-                      {provider === "flutterwave" && (
-                        <>
-                          <PaymentBadge name="Flutterwave" />
-                          <PaymentBadge name="Mastercard" />
-                        </>
-                      )}
-                    </div>
-                  </label>
-                ))}
+              <input type="hidden" {...register("paymentProvider")} value={paymentProvider} />
+              <div className="mt-4 flex items-center justify-between rounded-xl border border-primary bg-light p-4">
+                <span className="font-medium capitalize text-primary">{paymentProvider}</span>
+                <div className="flex flex-wrap justify-end gap-1.5">
+                  {paymentProvider === "paystack" && (
+                    <>
+                      <PaymentBadge name="Paystack" />
+                      <PaymentBadge name="Visa" />
+                      <PaymentBadge name="Verve" />
+                    </>
+                  )}
+                  {paymentProvider === "stripe" && (
+                    <>
+                      <PaymentBadge name="Stripe" />
+                      <PaymentBadge name="Apple Pay" />
+                      <PaymentBadge name="Google Pay" />
+                    </>
+                  )}
+                </div>
               </div>
             </div>
 

@@ -698,3 +698,33 @@ export function updateTestimonial(id: number, input: TestimonialInput): void {
 export function deleteTestimonial(id: number): void {
   getDb().prepare("DELETE FROM testimonials WHERE id = ?").run(id);
 }
+
+// ---------- admin notifications (unread counts) ----------
+
+const EPOCH = "1970-01-01T00:00:00.000Z";
+
+export function getUnreadSubmissionsCount(): number {
+  const since = getSetting("last_seen_submissions_at") ?? EPOCH;
+  return (
+    getDb()
+      .prepare("SELECT COUNT(*) as count FROM submissions WHERE created_at > ?")
+      .get(since) as { count: number }
+  ).count;
+}
+
+export function markSubmissionsSeen(): void {
+  setSetting("last_seen_submissions_at", new Date().toISOString());
+}
+
+export function getUnreadOrdersCount(): number {
+  const since = getSetting("last_seen_orders_at") ?? EPOCH;
+  return (
+    getDb()
+      .prepare("SELECT COUNT(*) as count FROM orders WHERE created_at > ?")
+      .get(since) as { count: number }
+  ).count;
+}
+
+export function markOrdersSeen(): void {
+  setSetting("last_seen_orders_at", new Date().toISOString());
+}

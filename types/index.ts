@@ -47,7 +47,7 @@ export interface ShippingOption {
   etaDays: string;
 }
 
-export type PaymentProvider = "paystack" | "stripe" | "flutterwave";
+export type PaymentProvider = "paystack" | "stripe";
 
 export interface OrderDetails {
   reference: string;

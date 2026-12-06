@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { OrderStatusBadge } from "@/components/admin/orders/OrderStatusBadge";
+import { MarkSeen } from "@/components/admin/MarkSeen";
 import { listOrders } from "@/lib/db";
 
 export const metadata: Metadata = { title: "Orders", robots: { index: false } };
@@ -15,6 +16,7 @@ export default function AdminOrdersPage() {
 
   return (
     <AdminShell activePath="/admin/orders">
+      <MarkSeen type="orders" />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-bold text-3xl text-primary">Orders</h1>

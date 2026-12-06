@@ -28,5 +28,5 @@ export const createOrderSchema = z.object({
     state: z.string().min(1),
     country: z.string().min(1),
   }),
-  paymentProvider: z.enum(["paystack", "stripe", "flutterwave"]),
+  paymentProvider: z.enum(["paystack", "stripe"]),
 });

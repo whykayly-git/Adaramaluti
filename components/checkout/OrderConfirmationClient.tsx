@@ -51,12 +51,6 @@ export function OrderConfirmationClient({ shippingOptions }: { shippingOptions: 
           const data = await res.json();
           if (!res.ok) throw new Error(data.error);
           successful = data.successful;
-        } else if (provider === "flutterwave") {
-          const transactionId = searchParams.get("transaction_id");
-          const res = await fetch(`/api/payments/flutterwave?transaction_id=${transactionId}`);
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.error);
-          successful = data.successful;
         }
 
         if (successful) {

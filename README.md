@@ -12,7 +12,7 @@ and abroad.
 - **Zustand** — cart, wishlist and currency state (persisted to `localStorage`)
 - **React Hook Form + Zod** — checkout, bespoke and contact forms
 - **Lucide React** — icons
-- **Paystack, Stripe, Flutterwave** — payments
+- **Paystack, Stripe** — payments
 
 ## Getting Started
 
@@ -28,7 +28,7 @@ Open [http://localhost:4100](http://localhost:4100).
 
 ```
 app/                  Routes (App Router) — pages + API routes
-  api/payments/        Paystack, Stripe and Flutterwave routes
+  api/payments/        Paystack and Stripe routes
 components/
   ui/                  Generic building blocks (Button, Logo, Container, ...)
   layout/              Navbar, Footer, CartDrawer, WhatsAppButton, ...
@@ -68,10 +68,13 @@ overridden at any time with the currency switcher in the navbar.
 
 ## Payments
 
-| Currency | Primary Provider | Alternative |
-|---|---|---|
-| NGN | Paystack (cards, bank transfer, USSD) | Flutterwave |
-| USD / GBP / EUR | Stripe (cards, Apple Pay, Google Pay) | Flutterwave |
+| Currency | Provider |
+|---|---|
+| NGN | Paystack (cards, bank transfer, USSD) |
+| USD / GBP / EUR | Stripe (cards, Apple Pay, Google Pay) |
+
+The customer doesn't choose a provider at checkout — it's selected automatically from their
+currency.
 
 Each provider has its own API route under `app/api/payments/`:
 
@@ -83,9 +86,6 @@ Each provider has its own API route under `app/api/payments/`:
   `/api/payments/stripe/webhook` verifies the `checkout.session.completed` event via Stripe's
   signature check and does the same — this is the actual source of truth in a real deployment,
   since it doesn't depend on the customer's browser making it back to the confirmation page.
-- **`/api/payments/flutterwave`** — `POST` initializes a payment and returns a `link` to redirect
-  to; `GET ?transaction_id=` verifies it server-side via Flutterwave's verify endpoint and marks
-  the order paid on success.
 
 All secret keys are read from environment variables server-side only (see `.env.example`) — they
 are never exposed to the browser.
@@ -105,14 +105,11 @@ after checking with the payment provider directly. View them at **`/admin/orders
   key under *Developers → API keys*. Create a webhook endpoint pointing at
   `https://<your-domain>/api/payments/stripe/webhook` for the `checkout.session.completed` event
   to get a webhook signing secret.
-- **Flutterwave**: create an account at [flutterwave.com](https://flutterwave.com), then find your
-  test secret key under *Settings → API*.
 
 ### Switching to live keys
 
-Replace the `sk_test_...` / `FLWSECK_TEST-...` keys in your environment with their live
-equivalents (`sk_live_...` / `FLWSECK-...`), and create a live-mode Stripe webhook endpoint. No
-code changes are required.
+Replace the `sk_test_...` keys in your environment with their live equivalents (`sk_live_...`),
+and create a live-mode Stripe webhook endpoint. No code changes are required.
 
 ## Admin Dashboard
 
@@ -135,6 +132,11 @@ Everything below lives in a local SQLite database (via Node's built-in `node:sql
   fixed, since they're a literal type used by the checkout form and order records), and the
   Shipping & Returns, Privacy Policy, Terms of Service and Contact page content.
 - **`/admin/admins`** — manage who has dashboard access (see below).
+
+The **Submissions** and **Orders** nav links show a red unread-count badge for bespoke
+requests/contact messages and orders created since an admin last opened that page — it clears the
+moment someone visits it. There's no email service wired up, so this in-dashboard badge is the
+notification; check back on `/admin` and `/admin/orders` periodically, or keep a tab open.
 
 The product/collection/lookbook/testimonial data that used to live in static files now lives in
 the database, seeded once on first run from `data/seed-products.ts`, `data/seed-collections.ts`,

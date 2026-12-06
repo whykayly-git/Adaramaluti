@@ -3,6 +3,7 @@ import { Logo } from "@/components/ui/Logo";
 import { Container } from "@/components/ui/Container";
 import { LogoutButton } from "@/components/admin/LogoutButton";
 import { getAdminSessionForPage } from "@/lib/require-admin";
+import { getUnreadSubmissionsCount, getUnreadOrdersCount } from "@/lib/db";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
@@ -24,6 +25,10 @@ export async function AdminShell({
   activePath: string;
 }) {
   const session = await getAdminSessionForPage();
+  const unreadCounts: Record<string, number> = {
+    "/admin": getUnreadSubmissionsCount(),
+    "/admin/orders": getUnreadOrdersCount(),
+  };
 
   return (
     <div className="min-h-screen bg-light">
@@ -37,20 +42,28 @@ export async function AdminShell({
         </Container>
         <Container>
           <nav className="flex gap-1 overflow-x-auto pb-2" aria-label="Admin">
-            {NAV_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={cn(
-                  "shrink-0 rounded-full px-4 py-1.5 text-sm font-medium",
-                  activePath === link.href
-                    ? "bg-primary text-white"
-                    : "text-gray-600 hover:bg-light"
-                )}
-              >
-                {link.label}
-              </Link>
-            ))}
+            {NAV_LINKS.map((link) => {
+              const unread = unreadCounts[link.href] ?? 0;
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={cn(
+                    "flex shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium",
+                    activePath === link.href
+                      ? "bg-primary text-white"
+                      : "text-gray-600 hover:bg-light"
+                  )}
+                >
+                  {link.label}
+                  {unread > 0 && (
+                    <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
+                      {unread > 9 ? "9+" : unread}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
           </nav>
         </Container>
       </div>
