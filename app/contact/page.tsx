@@ -47,7 +47,7 @@ export default function ContactPage() {
                 <li className="flex items-start gap-3">
                   <MapPin className="mt-0.5 h-5 w-5 text-accent" />
                   <div>
-                    <p className="font-semibold text-primary">Atelier</p>
+                    <p className="font-semibold text-primary">Location</p>
                     <p className="text-gray-600">
                       {settings.address.line1}, {settings.address.line2},{" "}
                       {settings.address.city}, {settings.address.country}

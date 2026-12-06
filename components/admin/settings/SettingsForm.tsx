@@ -117,7 +117,7 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
       </Field>
 
       <div>
-        <h3 className="mb-3 text-sm font-semibold text-primary">Atelier Address</h3>
+        <h3 className="mb-3 text-sm font-semibold text-primary">Location Address</h3>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Address Line 1">
             <input value={values.address.line1} onChange={(e) => setAddress("line1", e.target.value)} className="input" />
