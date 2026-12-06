@@ -22,7 +22,12 @@ export interface SiteSettings {
   whatsapp: string;
   address: { line1: string; line2: string; city: string; country: string };
   social: { instagram: string; facebook: string; twitter: string; tiktok: string; pinterest: string };
-  bankTransfer: { bankName: string; accountNumber: string; accountName: string };
+  bankTransfer: {
+    enabled: boolean;
+    bankName: string;
+    accountNumber: string;
+    accountName: string;
+  };
 }
 
 function defaults(): SiteSettings {

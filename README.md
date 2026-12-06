@@ -131,8 +131,10 @@ Everything below lives in a local SQLite database (via Node's built-in `node:sql
 - **`/admin/testimonials`** — add, edit, delete the "Client Love" testimonials shown on the home page.
 - **`/admin/settings`** — brand details (name, tagline, logo, email, phone, WhatsApp, address,
   social links — shown in the navbar, footer, home hero, receipts, metadata, etc.), the bank
-  transfer account details shown to NGN customers at checkout, checkout shipping rates
-  (label/description/rate/ETA for the three zones — the zone ids themselves are fixed, since
+  transfer account details shown to NGN customers at checkout — with a *Show at checkout* toggle
+  that, switched off, blocks NGN checkout with a "temporarily unavailable" message instead of
+  showing the account details (USD/GBP/EUR checkout via Stripe is unaffected) — checkout shipping
+  rates (label/description/rate/ETA for the three zones — the zone ids themselves are fixed, since
   they're a literal type used by the checkout form and order records), and the Shipping & Returns,
   Privacy Policy, Terms of Service and Contact page content.
 - **`/admin/admins`** — manage who has dashboard access (see below).

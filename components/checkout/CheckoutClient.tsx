@@ -32,6 +32,7 @@ export function CheckoutClient({
   const [error, setError] = useState<string | null>(null);
 
   const paymentProvider: PaymentProvider = currency === "NGN" ? "bank_transfer" : "stripe";
+  const bankTransferBlocked = paymentProvider === "bank_transfer" && !bankTransfer.enabled;
 
   const {
     register,
@@ -75,6 +76,8 @@ export function CheckoutClient({
   }
 
   async function onSubmit(values: CheckoutFormValues) {
+    if (bankTransferBlocked) return;
+
     setSubmitting(true);
     setError(null);
 
@@ -230,12 +233,22 @@ export function CheckoutClient({
             <div>
               <h2 className="font-bold text-lg text-primary">Payment Method</h2>
               <p className="mt-1 text-xs text-gray-500">
-                {currency === "NGN"
-                  ? "Pay by direct bank transfer. Your account details and order reference will be shown on the next page."
-                  : "Pay by international card, Apple Pay or Google Pay via Stripe."}
+                {bankTransferBlocked
+                  ? "Bank transfer is temporarily unavailable."
+                  : currency === "NGN"
+                    ? "Pay by direct bank transfer. Your account details and order reference will be shown on the next page."
+                    : "Pay by international card, Apple Pay or Google Pay via Stripe."}
               </p>
               <input type="hidden" {...register("paymentProvider")} value={paymentProvider} />
-              {paymentProvider === "bank_transfer" ? (
+              {bankTransferBlocked ? (
+                <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                  Bank transfer is temporarily unavailable — please{" "}
+                  <a href="/contact" className="font-medium underline">
+                    contact us
+                  </a>{" "}
+                  to place an order.
+                </div>
+              ) : paymentProvider === "bank_transfer" ? (
                 <div className="mt-4 rounded-xl border border-primary bg-light p-4">
                   <div className="flex items-center justify-between">
                     <span className="font-medium text-primary">Bank Transfer</span>
@@ -304,17 +317,26 @@ export function CheckoutClient({
               </div>
             </div>
 
-            <Button type="submit" className="mt-6 w-full" size="lg" disabled={submitting}>
-              {submitting
-                ? "Placing Order..."
-                : paymentProvider === "bank_transfer"
-                  ? "Place Order"
-                  : `Pay ${displayedTotal}`}
+            <Button
+              type="submit"
+              className="mt-6 w-full"
+              size="lg"
+              disabled={submitting || bankTransferBlocked}
+            >
+              {bankTransferBlocked
+                ? "Unavailable"
+                : submitting
+                  ? "Placing Order..."
+                  : paymentProvider === "bank_transfer"
+                    ? "Place Order"
+                    : `Pay ${displayedTotal}`}
             </Button>
             <p className="mt-3 text-center text-xs text-gray-500">
-              {paymentProvider === "bank_transfer"
-                ? "Your order is placed once submitted; transfer the total to confirm it."
-                : "Payments are processed securely. We never store your card details."}
+              {bankTransferBlocked
+                ? "Contact us to place this order another way."
+                : paymentProvider === "bank_transfer"
+                  ? "Your order is placed once submitted; transfer the total to confirm it."
+                  : "Payments are processed securely. We never store your card details."}
             </p>
           </div>
         </form>

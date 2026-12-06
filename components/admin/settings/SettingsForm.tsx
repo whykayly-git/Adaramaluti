@@ -28,7 +28,10 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
     setSaved(false);
   }
 
-  function setBankTransfer(key: keyof SiteSettings["bankTransfer"], value: string) {
+  function setBankTransfer<K extends keyof SiteSettings["bankTransfer"]>(
+    key: K,
+    value: SiteSettings["bankTransfer"][K]
+  ) {
     setValues((v) => ({ ...v, bankTransfer: { ...v.bankTransfer, [key]: value } }));
     setSaved(false);
   }
@@ -131,11 +134,25 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
       </div>
 
       <div>
-        <h3 className="mb-3 text-sm font-semibold text-primary">Bank Transfer Details</h3>
+        <div className="flex items-center justify-between gap-4">
+          <h3 className="text-sm font-semibold text-primary">Bank Transfer Details</h3>
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
+            <input
+              type="checkbox"
+              checked={values.bankTransfer.enabled}
+              onChange={(e) => setBankTransfer("enabled", e.target.checked)}
+              className="h-4 w-4 accent-primary"
+            />
+            Show at checkout
+          </label>
+        </div>
         <p className="mb-3 text-xs text-gray-500">
           Shown to customers paying in NGN at checkout — they transfer directly into this account
           and the order stays pending until you mark it paid under{" "}
-          <span className="font-medium">Orders</span>.
+          <span className="font-medium">Orders</span>. Turn off{" "}
+          <span className="font-medium">Show at checkout</span> to pause NGN orders — customers
+          will see a message that bank transfer is temporarily unavailable instead of being able to
+          place an order.
         </p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Bank Name">

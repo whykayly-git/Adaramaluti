@@ -25,6 +25,7 @@ export const siteConfig = {
   // Set the real account details at /admin/settings — this is just a
   // placeholder shown until an admin fills it in.
   bankTransfer: {
+    enabled: true,
     bankName: "",
     accountNumber: "",
     accountName: "Adaramaluti House of Fashion",
