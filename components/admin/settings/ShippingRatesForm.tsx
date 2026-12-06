@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import type { ShippingOption } from "@/types";
+import { adminFetch } from "@/lib/admin-fetch";
 
 export function ShippingRatesForm({ initial }: { initial: ShippingOption[] }) {
   const router = useRouter();
@@ -22,7 +23,7 @@ export function ShippingRatesForm({ initial }: { initial: ShippingOption[] }) {
     setError(null);
     setSubmitting(true);
     try {
-      const res = await fetch("/api/admin/shipping", {
+      const res = await adminFetch("/api/admin/shipping", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(options),

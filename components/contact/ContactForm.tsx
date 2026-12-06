@@ -1,16 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { Turnstile, turnstileEnabled } from "@/components/ui/Turnstile";
 import { contactSchema, type ContactFormValues } from "@/lib/validation/contact";
 
 export function ContactForm() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const honeypotRef = useRef<HTMLInputElement>(null);
 
   const {
     register,
@@ -20,15 +23,25 @@ export function ContactForm() {
   } = useForm<ContactFormValues>({ resolver: zodResolver(contactSchema) });
 
   async function onSubmit(values: ContactFormValues) {
+    if (honeypotRef.current?.value) {
+      // Looks like a bot that auto-fills every field — pretend success.
+      setSubmitted(true);
+      reset();
+      return;
+    }
+
     setSubmitting(true);
     setError(null);
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify({ ...values, turnstileToken }),
       });
-      if (!res.ok) throw new Error("Something went wrong. Please try again.");
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.error ?? "Something went wrong. Please try again.");
+      }
       setSubmitted(true);
       reset();
     } catch (err) {
@@ -53,6 +66,15 @@ export function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <input
+        ref={honeypotRef}
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="absolute left-[-9999px] top-0 h-px w-px opacity-0"
+      />
       <Field label="Name" error={errors.name?.message}>
         <input {...register("name")} className="input" />
       </Field>
@@ -66,9 +88,16 @@ export function ContactForm() {
         <textarea {...register("message")} rows={5} className="input resize-none" />
       </Field>
 
+      <Turnstile onToken={setTurnstileToken} />
+
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      <Button type="submit" size="lg" disabled={submitting} className="w-full sm:w-auto">
+      <Button
+        type="submit"
+        size="lg"
+        disabled={submitting || (turnstileEnabled && !turnstileToken)}
+        className="w-full sm:w-auto"
+      >
         {submitting ? "Sending..." : "Send Message"}
       </Button>
     </form>

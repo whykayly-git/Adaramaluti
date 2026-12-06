@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { MultiImageUploader } from "@/components/admin/MultiImageUploader";
 import { slugify } from "@/lib/slugify";
+import { adminFetch } from "@/lib/admin-fetch";
 import type { Product } from "@/types";
 
 const CATEGORIES = ["Dresses", "Suits", "Native Wear", "Accessories"] as const;
@@ -74,7 +75,7 @@ export function ProductForm({ productId, initial, collectionNames }: ProductForm
     };
 
     try {
-      const res = await fetch(productId ? `/api/admin/products/${productId}` : "/api/admin/products", {
+      const res = await adminFetch(productId ? `/api/admin/products/${productId}` : "/api/admin/products", {
         method: productId ? "PUT" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

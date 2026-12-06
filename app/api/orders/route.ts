@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { createOrderSchema } from "@/lib/validation/order";
 import { insertPendingOrder } from "@/lib/db";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 
 /**
  * Public (no admin session) — called by CheckoutClient right before
@@ -11,6 +12,9 @@ import { insertPendingOrder } from "@/lib/db";
  * provider confirms the charge; this route only ever writes "pending".
  */
 export async function POST(request: NextRequest) {
+  const limit = checkRateLimit(`orders:ip:${getClientIp(request)}`, 10, 15 * 60 * 1000);
+  if (!limit.allowed) return rateLimitResponse(limit.retryAfterSeconds);
+
   const body = await request.json();
   const parsed = createOrderSchema.safeParse(body);
   if (!parsed.success) {

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Trash2, Upload } from "lucide-react";
 import type { LookbookImage } from "@/lib/db";
+import { adminFetch } from "@/lib/admin-fetch";
 
 export function LookbookManager({ images }: { images: LookbookImage[] }) {
   const router = useRouter();
@@ -22,11 +23,11 @@ export function LookbookManager({ images }: { images: LookbookImage[] }) {
     try {
       const formData = new FormData();
       formData.append("file", file);
-      const uploadRes = await fetch("/api/admin/upload", { method: "POST", body: formData });
+      const uploadRes = await adminFetch("/api/admin/upload", { method: "POST", body: formData });
       const uploadData = await uploadRes.json();
       if (!uploadRes.ok) throw new Error(uploadData.error ?? "Upload failed");
 
-      const res = await fetch("/api/admin/lookbook", {
+      const res = await adminFetch("/api/admin/lookbook", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ url: uploadData.url, alt }),
@@ -48,7 +49,7 @@ export function LookbookManager({ images }: { images: LookbookImage[] }) {
   async function onDelete(id: number) {
     setDeletingId(id);
     try {
-      await fetch(`/api/admin/lookbook/${id}`, { method: "DELETE" });
+      await adminFetch(`/api/admin/lookbook/${id}`, { method: "DELETE" });
       router.refresh();
     } finally {
       setDeletingId(null);

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import type { Testimonial } from "@/lib/db";
+import { adminFetch } from "@/lib/admin-fetch";
 
 interface TestimonialFormProps {
   testimonialId?: number;
@@ -25,7 +26,7 @@ export function TestimonialForm({ testimonialId, initial }: TestimonialFormProps
     setSubmitting(true);
 
     try {
-      const res = await fetch(
+      const res = await adminFetch(
         testimonialId ? `/api/admin/testimonials/${testimonialId}` : "/api/admin/testimonials",
         {
           method: testimonialId ? "PUT" : "POST",

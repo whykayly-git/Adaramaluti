@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MapPin, Mail, Phone } from "lucide-react";
@@ -16,10 +16,16 @@ export function Footer({ settings }: { settings: SiteSettings }) {
   const pathname = usePathname();
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const honeypotRef = useRef<HTMLInputElement>(null);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!email) return;
+    if (honeypotRef.current?.value) {
+      setSubmitted(true);
+      setEmail("");
+      return;
+    }
     try {
       await fetch("/api/newsletter", {
         method: "POST",
@@ -129,7 +135,16 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             <p className="mt-4 text-sm text-white/70">
               Be the first to know about new collections and private trunk shows.
             </p>
-            <form onSubmit={onSubmit} className="mt-3 flex gap-2">
+            <form onSubmit={onSubmit} className="relative mt-3 flex gap-2">
+              <input
+                ref={honeypotRef}
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="absolute left-[-9999px] top-0 h-px w-px opacity-0"
+              />
               <label htmlFor="footer-newsletter" className="sr-only">
                 Email address
               </label>

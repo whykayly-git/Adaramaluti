@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
+import { adminFetch } from "@/lib/admin-fetch";
 
 export function OrderActions({ reference }: { reference: string }) {
   const router = useRouter();
@@ -15,7 +16,7 @@ export function OrderActions({ reference }: { reference: string }) {
     setSubmitting(status);
     setError(null);
     try {
-      const res = await fetch(`/api/admin/orders/${reference}`, {
+      const res = await adminFetch(`/api/admin/orders/${reference}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status }),

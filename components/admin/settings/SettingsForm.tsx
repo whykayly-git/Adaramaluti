@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { ImageUploader } from "@/components/admin/ImageUploader";
+import { adminFetch } from "@/lib/admin-fetch";
 import type { SiteSettings } from "@/lib/site-settings";
 
 export function SettingsForm({ initial }: { initial: SiteSettings }) {
@@ -41,7 +42,7 @@ export function SettingsForm({ initial }: { initial: SiteSettings }) {
     setError(null);
     setSubmitting(true);
     try {
-      const res = await fetch("/api/admin/settings", {
+      const res = await adminFetch("/api/admin/settings", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),

@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Pencil, Trash2 } from "lucide-react";
 import type { Product } from "@/types";
+import { adminFetch } from "@/lib/admin-fetch";
 
 export function ProductsTable({ products }: { products: Product[] }) {
   const router = useRouter();
@@ -15,7 +16,7 @@ export function ProductsTable({ products }: { products: Product[] }) {
     if (!window.confirm(`Delete "${name}"? This can't be undone.`)) return;
     setDeletingId(id);
     try {
-      await fetch(`/api/admin/products/${id}`, { method: "DELETE" });
+      await adminFetch(`/api/admin/products/${id}`, { method: "DELETE" });
       router.refresh();
     } finally {
       setDeletingId(null);

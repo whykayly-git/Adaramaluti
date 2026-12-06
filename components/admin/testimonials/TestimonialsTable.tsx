@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Pencil, Star, Trash2 } from "lucide-react";
 import type { Testimonial } from "@/lib/db";
+import { adminFetch } from "@/lib/admin-fetch";
 
 export function TestimonialsTable({ testimonials }: { testimonials: Testimonial[] }) {
   const router = useRouter();
@@ -14,7 +15,7 @@ export function TestimonialsTable({ testimonials }: { testimonials: Testimonial[
     if (!window.confirm(`Remove the testimonial from "${name}"? This can't be undone.`)) return;
     setDeletingId(id);
     try {
-      await fetch(`/api/admin/testimonials/${id}`, { method: "DELETE" });
+      await adminFetch(`/api/admin/testimonials/${id}`, { method: "DELETE" });
       router.refresh();
     } finally {
       setDeletingId(null);

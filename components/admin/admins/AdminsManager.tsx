@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { adminFetch } from "@/lib/admin-fetch";
 
 interface AdminRow {
   id: number;
@@ -24,7 +25,7 @@ export function AdminsManager({ admins, currentEmail }: { admins: AdminRow[]; cu
     setError(null);
     setSubmitting(true);
     try {
-      const res = await fetch("/api/admin/admins", {
+      const res = await adminFetch("/api/admin/admins", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -47,7 +48,7 @@ export function AdminsManager({ admins, currentEmail }: { admins: AdminRow[]; cu
     if (!window.confirm("Remove this admin's access?")) return;
     setRemovingId(id);
     try {
-      const res = await fetch(`/api/admin/admins/${id}`, { method: "DELETE" });
+      const res = await adminFetch(`/api/admin/admins/${id}`, { method: "DELETE" });
       if (!res.ok) {
         const data = await res.json();
         window.alert(data.error ?? "Could not remove admin");

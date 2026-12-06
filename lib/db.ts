@@ -6,6 +6,7 @@ import { seedProducts } from "@/data/seed-products";
 import { seedCollections } from "@/data/seed-collections";
 import { seedLookbookImages } from "@/data/seed-lookbook";
 import { seedTestimonials } from "@/data/seed-testimonials";
+import { encryptTextMaybe, decryptTextMaybe } from "@/lib/db-encryption";
 import type { Product, Collection } from "@/types";
 
 /**
@@ -214,7 +215,7 @@ export interface Submission {
 export function insertSubmission(type: SubmissionType, payload: Record<string, unknown>): void {
   getDb()
     .prepare("INSERT INTO submissions (type, payload, created_at) VALUES (?, ?, ?)")
-    .run(type, JSON.stringify(payload), new Date().toISOString());
+    .run(type, encryptTextMaybe(JSON.stringify(payload)), new Date().toISOString());
 }
 
 export function getAllSubmissions(): Submission[] {
@@ -228,7 +229,7 @@ export function getAllSubmissions(): Submission[] {
   return rows.map((row) => ({
     id: row.id,
     type: row.type as SubmissionType,
-    payload: JSON.parse(row.payload),
+    payload: JSON.parse(decryptTextMaybe(row.payload)),
     createdAt: row.created_at,
   }));
 }
@@ -532,7 +533,7 @@ function rowToOrder(row: OrderRow): OrderRecord {
     totalNGN: row.total_ngn,
     currency: row.currency,
     shippingZone: row.shipping_zone,
-    customer: JSON.parse(row.customer),
+    customer: JSON.parse(decryptTextMaybe(row.customer)),
     paymentProvider: row.payment_provider,
     status: row.status as OrderStatus,
     createdAt: row.created_at,
@@ -568,7 +569,7 @@ export function insertPendingOrder(input: OrderInput): void {
       input.totalNGN,
       input.currency,
       input.shippingZone,
-      JSON.stringify(input.customer),
+      encryptTextMaybe(JSON.stringify(input.customer)),
       input.paymentProvider,
       new Date().toISOString()
     );

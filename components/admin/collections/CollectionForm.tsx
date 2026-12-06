@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { ImageUploader } from "@/components/admin/ImageUploader";
 import { slugify } from "@/lib/slugify";
+import { adminFetch } from "@/lib/admin-fetch";
 import type { Collection } from "@/types";
 
 interface CollectionFormProps {
@@ -39,7 +40,7 @@ export function CollectionForm({ collectionId, initial }: CollectionFormProps) {
     setSubmitting(true);
 
     try {
-      const res = await fetch(
+      const res = await adminFetch(
         collectionId ? `/api/admin/collections/${collectionId}` : "/api/admin/collections",
         {
           method: collectionId ? "PUT" : "POST",

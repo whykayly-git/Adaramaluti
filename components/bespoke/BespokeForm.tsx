@@ -1,16 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { Turnstile, turnstileEnabled } from "@/components/ui/Turnstile";
 import { bespokeSchema, type BespokeFormValues } from "@/lib/validation/bespoke";
 
 export function BespokeForm() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const honeypotRef = useRef<HTMLInputElement>(null);
 
   const {
     register,
@@ -23,15 +26,24 @@ export function BespokeForm() {
   });
 
   async function onSubmit(values: BespokeFormValues) {
+    if (honeypotRef.current?.value) {
+      setSubmitted(true);
+      reset();
+      return;
+    }
+
     setSubmitting(true);
     setError(null);
     try {
       const res = await fetch("/api/bespoke", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
+        body: JSON.stringify({ ...values, turnstileToken }),
       });
-      if (!res.ok) throw new Error("Something went wrong. Please try again.");
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        throw new Error(data?.error ?? "Something went wrong. Please try again.");
+      }
       setSubmitted(true);
       reset();
     } catch (err) {
@@ -59,6 +71,15 @@ export function BespokeForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+      <input
+        ref={honeypotRef}
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="absolute left-[-9999px] top-0 h-px w-px opacity-0"
+      />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Full Name" error={errors.fullName?.message}>
           <input {...register("fullName")} className="input" />
@@ -116,9 +137,11 @@ export function BespokeForm() {
         />
       </Field>
 
+      <Turnstile onToken={setTurnstileToken} />
+
       {error && <p className="text-sm text-red-600">{error}</p>}
 
-      <Button type="submit" size="lg" disabled={submitting}>
+      <Button type="submit" size="lg" disabled={submitting || (turnstileEnabled && !turnstileToken)}>
         {submitting ? "Submitting..." : "Submit Bespoke Request"}
       </Button>
     </form>

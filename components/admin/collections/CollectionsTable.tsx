@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Pencil, Trash2 } from "lucide-react";
 import type { Collection } from "@/types";
+import { adminFetch } from "@/lib/admin-fetch";
 
 export function CollectionsTable({ collections }: { collections: (Collection & { id: number })[] }) {
   const router = useRouter();
@@ -15,7 +16,7 @@ export function CollectionsTable({ collections }: { collections: (Collection & {
     if (!window.confirm(`Delete "${name}"? Products in this collection will keep the collection name as text.`)) return;
     setDeletingId(id);
     try {
-      await fetch(`/api/admin/collections/${id}`, { method: "DELETE" });
+      await adminFetch(`/api/admin/collections/${id}`, { method: "DELETE" });
       router.refresh();
     } finally {
       setDeletingId(null);

@@ -112,6 +112,21 @@ customer closes the tab before returning. View them at **`/admin/orders`**.
 Replace the `sk_test_...` keys in your environment with their live equivalents (`sk_live_...`),
 and create a live-mode Stripe webhook endpoint. No code changes are required.
 
+## Bot & abuse protection
+
+The public Contact, Bespoke, Newsletter and checkout (`/api/orders`) endpoints are rate-limited
+(see [`lib/rate-limit.ts`](lib/rate-limit.ts)) and have a honeypot field — a hidden input real
+visitors never fill in; a bot that auto-fills every field it finds trips it, and the request is
+silently accepted without being stored, so the bot doesn't learn to look for it specifically.
+
+Contact and Bespoke also support [Cloudflare Turnstile](https://www.cloudflare.com/products/turnstile/)
+(a free CAPTCHA) — set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` (see
+`.env.example`) to require a solved challenge before either form submits
+([`lib/turnstile.ts`](lib/turnstile.ts), [`components/ui/Turnstile.tsx`](components/ui/Turnstile.tsx)).
+Leave them unset and both forms work exactly as before, just without it. Newsletter signup doesn't
+get the CAPTCHA widget — it's a single-field, one-click signup, and a visible challenge there would
+cost more conversions than it's worth; rate limiting and the honeypot still apply.
+
 ## Admin Dashboard
 
 Everything below lives in a local SQLite database (via Node's built-in `node:sqlite`, see
@@ -191,6 +206,17 @@ enter the admin's email, the recovery code, and a new password. This calls
 `lib/admin-password.ts`). Keep the recovery code as secret as a password — anyone with it can
 reset any admin's login.
 
+Both `/api/admin/login` and `/api/admin/reset-password` are rate-limited (see
+[`lib/rate-limit.ts`](lib/rate-limit.ts)): 5 attempts per 15 minutes per email, 20 per 15 minutes
+per IP, in-memory — fine for this app's single Node process, but swap for a shared store (Redis,
+Upstash) before running more than one instance.
+
+Every mutating `/api/admin/*` route is also CSRF-protected (see [`lib/csrf.ts`](lib/csrf.ts)): the
+login route sets a `adaramaluti_csrf` cookie, and `requireAdminSession` ([`lib/require-admin.ts`](lib/require-admin.ts))
+rejects any non-GET request whose `X-CSRF-Token` header doesn't match it. Admin client components
+call [`lib/admin-fetch.ts`](lib/admin-fetch.ts)'s `adminFetch` instead of the global `fetch` so
+that header is always attached — use it for any new admin-facing request too.
+
 ### Note on hosting
 
 The SQLite file lives at `.data/app.db` on disk. This works well on a host with a persistent
@@ -198,6 +224,20 @@ filesystem, but resets on every deploy on an ephemeral/serverless host (e.g. Ver
 shared across server instances. Swap `lib/db.ts` for a hosted database (Turso, Supabase, Postgres)
 before relying on this — submissions, orders, admin accounts, products and collections — in that
 kind of production deployment.
+
+### Encryption at rest
+
+Setting `DB_ENCRYPTION_KEY` (see `.env.example`) encrypts the JSON blobs that hold customer PII —
+order customer details and bespoke/contact submission payloads — before they're written to SQLite,
+so raw access to `.data/app.db` doesn't expose names, emails, phones or addresses directly (see
+[`lib/db-encryption.ts`](lib/db-encryption.ts)). It's optional and opt-in: unset, nothing changes.
+This is field-level encryption, not full-database encryption — node:sqlite has no SQLCipher-style
+whole-file encryption, and adding that means a native module (`node-gyp`, prebuilt binaries per
+platform), which is exactly what using Node's built-in SQLite was meant to avoid. Newsletter and
+admin emails are left as plaintext since they're also lookup/primary-key columns (encryption's
+random IV makes identical plaintexts encrypt differently each time, which breaks `=` lookups and
+uniqueness). Most hosts (Render included) also encrypt persistent disks at rest by default — this
+is an extra layer on top of that, not a replacement for it.
 
 ## Shipping
 

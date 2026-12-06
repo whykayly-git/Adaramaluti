@@ -1,16 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Container } from "@/components/ui/Container";
 import { Button } from "@/components/ui/Button";
 
 export function NewsletterSection() {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const honeypotRef = useRef<HTMLInputElement>(null);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!email) return;
+    if (honeypotRef.current?.value) {
+      setSubmitted(true);
+      setEmail("");
+      return;
+    }
     try {
       await fetch("/api/newsletter", {
         method: "POST",
@@ -39,8 +45,17 @@ export function NewsletterSection() {
           ) : (
             <form
               onSubmit={onSubmit}
-              className="mx-auto mt-6 flex max-w-md flex-col gap-3 sm:flex-row"
+              className="relative mx-auto mt-6 flex max-w-md flex-col gap-3 sm:flex-row"
             >
+              <input
+                ref={honeypotRef}
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="absolute left-[-9999px] top-0 h-px w-px opacity-0"
+              />
               <label htmlFor="home-newsletter" className="sr-only">
                 Email address
               </label>

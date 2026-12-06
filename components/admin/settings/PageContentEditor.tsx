@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import type { PageContentKey } from "@/lib/page-content";
+import { adminFetch } from "@/lib/admin-fetch";
 
 const SECTIONS: { key: PageContentKey; label: string; rows: number; hint: string }[] = [
   {
@@ -73,7 +74,7 @@ function PageContentSection({
     setError(null);
     setSubmitting(true);
     try {
-      const res = await fetch("/api/admin/page-content", {
+      const res = await adminFetch("/api/admin/page-content", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ key: contentKey, content }),
